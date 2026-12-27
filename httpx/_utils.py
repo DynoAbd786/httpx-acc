@@ -18,11 +18,7 @@ def primitive_value_to_str(value: PrimitiveData) -> str:
 
     Note that we prefer JSON-style 'true'/'false' for boolean values here.
     """
-    if value is True:
-        return "true"
-    elif value is False:
-        return "false"
-    elif value is None:
+    if value is None:
         return ""
     return str(value)
 
@@ -81,7 +77,9 @@ def to_bytes(value: str | bytes, encoding: str = "utf-8") -> bytes:
 
 
 def to_str(value: str | bytes, encoding: str = "utf-8") -> str:
-    return value if isinstance(value, str) else value.decode(encoding)
+    if isinstance(value, str):
+        return value
+    return value.decode(encoding)
 
 
 def to_bytes_or_str(value: str, match_type_of: typing.AnyStr) -> typing.AnyStr:
@@ -89,7 +87,9 @@ def to_bytes_or_str(value: str, match_type_of: typing.AnyStr) -> typing.AnyStr:
 
 
 def unquote(value: str) -> str:
-    return value[1:-1] if value[0] == value[-1] == '"' else value
+    if len(value) >= 2 and value.startswith('"') and value.endswith('"'):
+        return value[1:-1]
+    return value
 
 
 def peek_filelike_length(stream: typing.Any) -> int | None:
